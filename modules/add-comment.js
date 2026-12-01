@@ -22,9 +22,10 @@ export function addCommentListener(
         formElement.classList.add('hidden')
         loadingElement.classList.remove('hidden')
 
+        const user = JSON.parse(localStorage.getItem('user'))
         postComment(
-            escapeHtml(nameEl.value.trim()),
             escapeHtml(textEl.value.trim()),
+            user.token,
             () => {
                 return fetchComments((newComments) => {
                     comments.splice(0, comments.length, ...newComments)
