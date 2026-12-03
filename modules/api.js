@@ -1,4 +1,5 @@
-const API_URL = 'https://wedev-api.sky.pro/api/v1/masha-pavlenko/comments'
+const API_URL = 'https://wedev-api.sky.pro/api/v2/masha-pavlenko/comments'
+const AUTH_URL = 'https://wedev-api.sky.pro/api/user'
 function formatDate(dateString) {
     const date = new Date(dateString)
 
@@ -15,8 +16,11 @@ export function fetchComments(onSuccess) {
         method: 'GET',
     })
         .then((response) => {
+            if (response.status === 500) {
+                throw new Error('Ошибка сервера')
+            }
             if (!response.ok) {
-                throw new Error('Ошибка отправки комментариев')
+                throw new Error('Неизвестная ошибка')
             }
             return response.json()
         })
@@ -33,23 +37,36 @@ export function fetchComments(onSuccess) {
             onSuccess(newComments)
         })
         .catch((error) => {
+            if (error.message === 'Ошибка сервера') {
+                alert('Сервер сломался, попробуй позже')
+            }
+            if (error.name === 'TypeError') {
+                alert('Кажется, у вас сломался интернет, попробуйте позже')
+            }
             console.log(error)
             throw error
         })
 }
-export function postComment(name, text, onSuccess) {
+export function postComment(text, token, onSuccess) {
     return fetch(API_URL, {
         method: 'POST',
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
-            name: name,
             text: text,
         }),
     })
         .then((response) => {
-            if (!response.ok) {
-                throw new Error('Ошибка отправки комментария')
+            if (response.status === 500) {
+                throw new Error('Ошибка сервера')
             }
-
+            if (response.status === 400) {
+                throw new Error('Короткий комментарий')
+            }
+            if (!response.ok) {
+                throw new Error('Неизвестная ошибка')
+            }
             return response.json()
         })
         .then((data) => {
@@ -57,7 +74,54 @@ export function postComment(name, text, onSuccess) {
             return onSuccess()
         })
         .catch((error) => {
+            if (error.message === 'Короткий комментарий') {
+                alert('Имя и комментарий должны быть не короче 3 символов')
+            }
+            if (error.message === 'Ошибка сервера') {
+                alert('Сервер сломался, попробуй позже')
+            }
+            if (error.name === 'TypeError') {
+                alert('Кажется, у вас сломался интернет, попробуйте позже')
+            }
             console.log(error)
             throw error
+        })
+}
+export function login(loginValue, passwordValue) {
+    return fetch(`${AUTH_URL}/login`, {
+        method: 'POST',
+        body: JSON.stringify({
+            login: loginValue,
+            password: passwordValue,
+        }),
+    })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error('Неверный логин или пароль')
+            }
+            return response.json()
+        })
+        .then((data) => {
+            return data.user
+        })
+}
+export function register(loginValue, nameValue, passwordValue) {
+    return fetch(AUTH_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+            login: loginValue,
+            name: nameValue,
+            password: passwordValue,
+        }),
+    })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error('Пользователь с таким логином уже существует')
+            }
+
+            return response.json()
+        })
+        .then((data) => {
+            return data.user
         })
 }

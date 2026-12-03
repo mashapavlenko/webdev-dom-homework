@@ -14,26 +14,22 @@ export function addCommentListener(
         if (isLoading) {
             return
         }
-        if (nameEl.value.trim() === '' || textEl.value.trim() === '') {
+        if (nameEl.value.trim().length < 3 || textEl.value.trim().length < 3) {
+            alert('Имя и комментарий должны быть не короче 3 символов')
             return
         }
         isLoading = true
         formElement.classList.add('hidden')
         loadingElement.classList.remove('hidden')
 
-        postComment(
-            escapeHtml(nameEl.value.trim()),
-            escapeHtml(textEl.value.trim()),
-            () => {
-                return fetchComments((newComments) => {
-                    comments.splice(0, comments.length, ...newComments)
-                    onChange()
-
-                    nameEl.value = ''
-                    textEl.value = ''
-                })
-            },
-        )
+        const user = JSON.parse(localStorage.getItem('user'))
+        postComment(escapeHtml(textEl.value.trim()), user.token, () => {
+            return fetchComments((newComments) => {
+                comments.splice(0, comments.length, ...newComments)
+                onChange()
+                textEl.value = ''
+            })
+        })
             .then(() => {
                 isLoading = false
 
