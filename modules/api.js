@@ -1,4 +1,5 @@
-const API_URL = 'https://wedev-api.sky.pro/api/v1/masha-pavlenko/comments'
+const API_URL = 'https://wedev-api.sky.pro/api/v2/masha-pavlenko/comments'
+const AUTH_URL = 'https://wedev-api.sky.pro/api/user'
 function formatDate(dateString) {
     const date = new Date(dateString)
 
@@ -46,11 +47,13 @@ export function fetchComments(onSuccess) {
             throw error
         })
 }
-export function postComment(name, text, onSuccess) {
+export function postComment(text, token, onSuccess) {
     return fetch(API_URL, {
         method: 'POST',
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
-            name: name,
             text: text,
         }),
     })
@@ -82,5 +85,43 @@ export function postComment(name, text, onSuccess) {
             }
             console.log(error)
             throw error
+        })
+}
+export function login(loginValue, passwordValue) {
+    return fetch(`${AUTH_URL}/login`, {
+        method: 'POST',
+        body: JSON.stringify({
+            login: loginValue,
+            password: passwordValue,
+        }),
+    })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error('Неверный логин или пароль')
+            }
+            return response.json()
+        })
+        .then((data) => {
+            return data.user
+        })
+}
+export function register(loginValue, nameValue, passwordValue) {
+    return fetch(AUTH_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+            login: loginValue,
+            name: nameValue,
+            password: passwordValue,
+        }),
+    })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error('Пользователь с таким логином уже существует')
+            }
+
+            return response.json()
+        })
+        .then((data) => {
+            return data.user
         })
 }

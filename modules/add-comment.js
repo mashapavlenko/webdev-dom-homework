@@ -22,19 +22,14 @@ export function addCommentListener(
         formElement.classList.add('hidden')
         loadingElement.classList.remove('hidden')
 
-        postComment(
-            escapeHtml(nameEl.value.trim()),
-            escapeHtml(textEl.value.trim()),
-            () => {
-                return fetchComments((newComments) => {
-                    comments.splice(0, comments.length, ...newComments)
-                    onChange()
-
-                    nameEl.value = ''
-                    textEl.value = ''
-                })
-            },
-        )
+        const user = JSON.parse(localStorage.getItem('user'))
+        postComment(escapeHtml(textEl.value.trim()), user.token, () => {
+            return fetchComments((newComments) => {
+                comments.splice(0, comments.length, ...newComments)
+                onChange()
+                textEl.value = ''
+            })
+        })
             .then(() => {
                 isLoading = false
 
